@@ -42,6 +42,7 @@ label{font-size:12px;color:var(--mu);display:block;margin-bottom:4px}
 .meter{height:12px;background:var(--card2);border-radius:6px;overflow:hidden;margin:8px 0}.meter i{display:block;height:100%}
 .tips{margin:6px 0 0;padding-left:20px}.tips li{margin:4px 0}
 svg text{fill:var(--mu);font-size:10px}
+.sum{white-space:pre-wrap;font:15px/1.5 system-ui,sans-serif;margin:0;word-break:break-word}
 </style>
 </head>
 <body>
@@ -432,116 +433,132 @@ function render(){
   }
   $("list").innerHTML=S.drinks.length?S.drinks.map((d,i)=>`<div class="item"><div>${esc(d.n)}<small>${d.m} ml · ${nl(d.a)}% · ${new Date(d.t).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"})}</small></div><button class="ic" data-act="dup" data-i="${i}" aria-label="Nog een">+1</button><button class="ic del" data-act="del" data-i="${i}" aria-label="Verwijder"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg></button></div>`).join(""):`<p style="color:var(--mu)">Nog niks op de teller. Wat wordt het?</p>`;
 }
-const FT=`0|2|Je zit op {gl} standaardglas. In Nederland is zo’n glas per definitie 10 gram alcohol.
-0|2|Je lever heeft ongeveer {uur} uur nodig voor {g} gram alcohol. Geen haast.
-0|2|{kcal} kcal: ongeveer {bit} bitterballen. Alleen dan zonder mosterd.
-0|2|Pure alcohol is lichter dan water. Jouw {ml} ml weegt maar {g} gram.
-0|2|Voor {kcal} kcal ben je zo’n {run} minuten aan het hardlopen. Dat valt mee.
-0|2|De Nederlandse richtlijn: liever niets, en anders maximaal 1 glas per dag. Jij zit op {gl}.
-0|2|Al jouw pure alcohol past in {esp} espressokopjes.
-0|2|Je gemiddelde drankje zat op {avg}%, zo’n {bier}× zo sterk als een pilsje.
-0|2|Een glas champagne heeft ruwweg een miljoen belletjes, zeggen onderzoekers.
-0|2|Je alcohol is samen {lepel} eetlepels. Klinkt als weinig, werkt als veel.
-0|2|Bier is minstens 9000 jaar oud: in China vonden ze sporen van gefermenteerde drank van die leeftijd.
-0|2|Het woord alcohol komt van het Arabische al-kuhl, een fijn poeder voor oogmake-up.
-0|2|Je alcohol weegt {euro} euromunten. Je portemonnee is niet lichter, jij wel een beetje.
-0|2|Water tussendoor houdt je morgen een stuk frisser.
-2|4|{gl} glazen is {kcal} kcal, bijna {frik} frikandellen in vloeibare vorm.
-2|4|Je lever draait overuren: ongeveer {uur} uur voor jouw {g} gram.
-2|4|Alcohol laat je sneller plassen dan je drinkt. Water erbij dus.
-2|4|Je pure alcohol is {fles} van de alcohol in een fles wodka van 0,7 liter.
-2|4|Wandelen voor {kcal} kcal kost ongeveer {wandel} km.
-2|4|Je lever heeft ruim {friends} afleveringen Friends nodig om dit af te breken.
-2|4|Wodka van 40% bevriest pas bij ongeveer -27 °C. Daarom ligt hij gewoon in de vriezer.
-2|4|Alcohol kookt bij 78 °C, water pas bij 100. Je glühwein verliest dus stiekem een beetje kracht.
-2|4|Bij een Guinness zakken de belletjes naar beneden, niet naar boven. Check maar.
-2|4|Jenever begon ooit als medicijn met jeneverbes.
-2|4|Jouw pure alcohol is {theel} theelepels. Het voelt altijd meer.
-2|4|Alcohol verdeelt zich door het water in je lichaam. Daarom maakt gewicht zoveel uit.
-2|4|Geschatte piek: {peak}‰. Niet meer achter het stuur.
-2|4|Het eerste glas voelt licht, het vierde pakt je lichaam gewoon bij elkaar op.
-2|4|Nog even: {n} drankjes besteld. Respect voor de planning.
-2|4|Zoveel alcohol is voor een gemiddeld lichaam al gauw {uur} uur wachten voordat je helemaal nuchter bent.
-4|7|{gl} glazen: {kcal} kcal, ofwel {stroop} stroopwafels.
-4|7|Eén glas per uur is ongeveer wat je lever aankan. Jij vroeg om {uur} uur overwerk.
-4|7|Alcohol verstoort je REM-slaap. Je slaapt vannacht, maar rust minder uit.
-4|7|In Nederland geldt 0,5‰ achter het stuur. Vanavond zit je op {peak}‰ geschat.
-4|7|Er zit {ml} ml pure alcohol in je. Dat vult {esp} espressokopjes.
-4|7|Een kater komt deels van uitdroging en deels van afbraakstoffen zoals acetaldehyde.
-4|7|Jij dronk {tot} ml in totaal, maar slechts {ml} ml daarvan is echte alcohol.
-4|7|Koffie maakt je niet nuchterder, alleen wakkerder. De lever bepaalt het tempo.
-4|7|Hardlopen voor {kcal} kcal duurt {run} minuten. Je kunt ook gewoon gaan slapen.
-4|7|Alcohol remt het hormoon dat je water vasthoudt. Dorst, droge mond, nachtelijk toilet: allemaal logisch.
-4|7|Bij {wt} kg lichaamsgewicht en {ml} ml alcohol zit je volgens de som op {peak}‰.
-4|7|Cocktails verstoppen sterkte met suiker. Check altijd het percentage.
-4|7|Een 0.0 is niet overal echt 0: in veel landen mag tot 0,5% nog alcoholvrij heten.
-4|7|Eten voor of tijdens het drinken vertraagt de opname. Morgen weet je of je dat deed.
-4|7|Fietsen na {gl} glazen is slimmer om niet te doen. Je evenwichtsorgaan is het er niet mee eens.
-4|7|Halverwege de avond is er altijd iemand die zegt: nog één. Jij bent al bij {n}.
-7|12|{gl} glazen. {ml} ml pure alcohol: dat is {fles} van een fles wodka.
-7|12|Je lever heeft ongeveer {uur} uur nodig. Dat is een volledige werkdag. Hij verdient vrij.
-7|12|{kcal} kcal: {frik} frikandellen of {bit} bitterballen.
-7|12|De richtlijn is maximaal 1 glas per dag. Jij zat vanavond op {gl} keer zoveel.
-7|12|Op {peak}‰ is je reactietijd merkbaar langer. Je merkt het alleen zelf niet.
-7|12|Je hebt {euro} euromunten aan alcohol in je, qua gewicht. Heb je ze nog allemaal?
-7|12|Simpele vuistregel: drink {gl} glazen water terug, verspreid over morgen.
-7|12|Misselijkheid komt doordat alcohol je maag irriteert. Dat is geen karakterfout.
-7|12|Je dronk {tot} ml, dat zijn {pul} pullen van 500 ml.
-7|12|Je lever breekt alcohol in twee stappen af. Stap één, acetaldehyde, is de gemene.
-7|12|Als je lever vakantie kon boeken, koos hij nu voor drie weken zonder jou.
-7|12|Koud of warm douchen helpt niet. Alleen tijd haalt alcohol uit je bloed.
-7|12|Na {gl} glazen krijgen sommige mensen gaten in hun geheugen. Morgen bel je vrienden voor de details.
-7|12|{n} keer iets besteld. Je bent een volhouder.
-7|12|Een kater duurt vaak tot een dag. Maak morgen je plannen niet te zwaar.
-7|12|Elk extra glas verlengt je nuchter-tijd met ongeveer een uur. Totaal nu: {uur} uur.
-12|999|Dit is serieus veel: {ml} ml pure alcohol. Zorg dat iemand bij je blijft.
-12|999|Bij {gl} glazen is alcoholvergiftiging dichtbij. Wordt iemand niet meer wakker, of gaat hij braken in zijn slaap? Bel direct 112.
-12|999|Je lever werkt ongeveer {uur} uur door. Dat is langer dan een hele nacht.
-12|999|{kcal} kcal gedronken. Je lichaam heeft hier een dikke maaltijd van gemaakt.
+const FT=`0|2|Je zit op {gl} standaardglas. In NL is dat per definitie 10 gram pure alcohol, de officiële maatstaf.
+0|2|Je lever pakt {g} gram alcohol aan en is er zo’n {uur} uur mee bezig. Hij grindt, laat hem met rust.
+0|2|{kcal} kcal gedronken. Dat zijn {bit} bitterballen, maar dan zonder dat je ze hebt gegeten.
+0|2|Plot twist: pure alcohol is lichter dan water. Jouw {ml} ml weegt maar {g} gram.
+0|2|Die {kcal} kcal ren je er in ongeveer {run} minuten weer af. Strava-moment.
+0|2|De Gezondheidsraad zegt: liever niks, anders max 1 glas per dag. Jij zit nu op {gl}. Soft launch dus.
+0|2|Jouw pure alcohol past in {esp} espressokopjes. Klein shotje, groot effect.
+0|2|Je gemiddelde drankje zat op {avg}%. Dat is {bier}× een pilsje. Lowkey sterk.
+0|2|Mocktails en 0.0 zijn zo hot dat ‘sober curious’ een echte trend is. Een ronde skippen mag gewoon.
+0|2|Een glas champagne heeft ongeveer een miljoen belletjes. Een miljoen mini-dramaatjes in je glas.
+0|2|Bier is zo’n 9000 jaar oud. Mensen drinken dit dus al sinds vóór de piramides. OG gedrag.
+0|2|Alcohol komt van het Arabische al-kuhl, een poeder voor oogmake-up. Eyeliner, maar dan als drankje.
+0|2|Je alcohol weegt {euro} euromunten. Geen paniek, je bent niet armer, alleen voller.
+0|2|Water tussendoor is de goedkoopste cheat code voor morgen.
+0|2|Een pilsje van 250 ml, 100 ml wijn en 35 ml jenever zitten allemaal rond de 10 gram alcohol. Zelfde dosis, andere vibe.
+0|2|Je hoeft niet mee te doen met elke ronde. ‘Ik pak even water’ is ook gewoon een move.
+2|4|{gl} glazen = {kcal} kcal, bijna {frik} frikandellen. Je lijf ziet het als snack, geen maaltijd.
+2|4|Je lever werkt nu zo’n {uur} uur voor {g} gram alcohol. Dat is een bijbaantje zonder loon.
+2|4|Alcohol laat je meer plassen dan je drinkt. Daarom ben je morgen letterlijk droog. Hydreer, bestie.
+2|4|{ml} ml pure alcohol is {fles} van een fles wodka (0,7 L). Je zit al op een deel van het eindbaasniveau.
+2|4|Dit loop je er in {wandel} km wandelen weer af. Side quest.
+2|4|Je lever heeft ongeveer {friends} afleveringen Friends nodig om dit op te ruimen. Binge het maar.
+2|4|Wodka van 40% bevriest pas rond -27 °C. Daarom kan hij gewoon in je vriezer.
+2|4|Alcohol kookt op 78 °C, water pas op 100. In glühwein verdampt dus een stukje. Kleine L.
+2|4|Bij een Guinness zakken de belletjes naar beneden. Je hersens zeggen omhoog, de natuurkunde zegt nee.
+2|4|Jenever was ooit medicijn met jeneverbes. Dokters waren toen echt anders.
+2|4|{ml} ml pure alcohol is {theel} theelepels. Klinkt als niks, hit als veel.
+2|4|Alcohol verdeelt zich in het water van je lichaam. Daarom maken gewicht en bouw uit. Zelfde shot, andere impact.
+2|4|Geschatte piek: {peak}‰. Rijden is geen optie, fietsen ook niet.
+2|4|Je lijf telt alles op. Het vierde glas staat niet los, het stapelt gewoon door.
+2|4|{n} drankjes besteld. Main character energy of gewoon gezellig, jij mag kiezen.
+2|4|Redbull-wodka maskeert dat je dronken bent, maar je bloedwaarde blijft hetzelfde. Je bent dus niet nuchterder.
+2|4|Alcohol maakt je eerst energiek en daarna sneller moe. Fase twee is de crash.
+2|4|Energy drinks en alcohol samen: je voelt je minder dronken, maar je bent het even erg. En je hart werkt dubbel.
+4|7|{gl} glazen is {kcal} kcal, ofwel {stroop} stroopwafels. In vloeibare vorm, zonder het lekkere deel.
+4|7|Je lever breekt ongeveer 1 glas per uur af. Jij hebt dus {uur} uur nodig. Geen sneltoets.
+4|7|Alcohol sloopt je REM-slaap. Je slaapt wel, maar herstelt minder. Je slaapscore morgen is cooked.
+4|7|Op {peak}‰ is rijden gewoon een nee. In NL geldt 0,5‰, voor beginners 0,2‰.
+4|7|{ml} ml pure alcohol is {esp} espressokopjes. Alleen niet de cafeïnevariant.
+4|7|Een kater komt van uitdroging én van afbraakstoffen zoals acetaldehyde. Hangxiety komt er soms nog bij.
+4|7|Je dronk {tot} ml in totaal, maar slechts {ml} ml is echte alcohol. De rest is vibes en bubbels.
+4|7|Koffie maakt je niet nuchterder, alleen wakkerder. Je lever negeert je espresso volledig.
+4|7|Je smartwatch toont morgen waarschijnlijk een lagere HRV en hogere rusthartslag. De data liegen niet.
+4|7|{kcal} kcal wegdrukken kost {run} minuten rennen. Skip dat, ga slapen.
+4|7|Alcohol remt het hormoon dat vocht vasthoudt. Dus: dorst, droge mond, nachtelijk toilet. Ritueel.
+4|7|Bij {wt} kg en {ml} ml alcohol kom je volgens de som op {peak}‰.
+4|7|Cocktails verstoppen alcohol onder suiker. Check altijd het percentage, anders trap je erin.
+4|7|Eten voor of tijdens het drinken vertraagt de opname. Hopelijk heb je gegeten, anders kom je hard aan.
+4|7|Spieren herstellen trager na alcohol. Sport je ook? Je gains betalen een boete.
+4|7|Fietsen na {gl} glazen? Je evenwichtsorgaan zegt: skill issue.
+7|12|{gl} glazen. {ml} ml pure alcohol: dat is {fles} van een fles wodka. Zware sessie.
+7|12|Je lever heeft zo’n {uur} uur nodig. Dat is een volledige werkdag. Gun hem een dag off.
+7|12|{kcal} kcal: {frik} frikandellen of {bit} bitterballen. Dat is een hele snackbar.
+7|12|De richtlijn is max 1 glas per dag. Jij ging vanavond {gl}× over de lijn.
+7|12|Op {peak}‰ is je reactietijd merkbaar trager, ook als jij denkt dat het wel meevalt.
+7|12|Je hebt {euro} euromunten aan alcohol in je. Slimste investering van de week? Nee.
+7|12|Simpele regel: drink morgen {gl} glazen water, verspreid over de dag. Geen magie, wel hydratie.
+7|12|Misselijk? Alcohol irriteert je maagwand. Dat is geen karakterfout, dat is biologie.
+7|12|Je dronk {tot} ml, dat zijn {pul} pullen van 500 ml. Niet klein.
+7|12|Je lever breekt alcohol in twee stappen af: eerst acetaldehyde (de gemene), dan azijnzuur. Stap één is de villain.
+7|12|Als je lever een vakantie kon boeken, koos hij nu drie weken zonder jou.
+7|12|Koud douchen helpt niet tegen dronken zijn. Alleen tijd werkt. Geen life hack.
+7|12|Na {gl} glazen krijgen sommigen een black-out. Morgen vraag je je vrienden: wat deed ik?
+7|12|{n} keer iets besteld. Dat is commitment.
+7|12|Een kater duurt vaak een dag. Plan morgen niks zwaars. Zelfzorg is geen luxe.
+7|12|Elk extra glas is ongeveer een uur extra wachten tot je nuchter bent. Nu: {uur} uur.
+12|999|Dit is heel veel: {ml} ml pure alcohol. Zorg dat iemand bij je blijft, serieus.
+12|999|Bij {gl} glazen is alcoholvergiftiging dichtbij. Wordt iemand niet meer wakker of braakt hij in zijn slaap? Bel direct 112.
+12|999|Je lever werkt ongeveer {uur} uur door. Dat is langer dan een hele nacht en dag.
+12|999|{kcal} kcal gedronken. Je lijf maakte hier een volledige maaltijd van.
 12|999|Dit is {fles} van de alcohol in een hele fles wodka. Het is genoeg.
-12|999|Ga niet alleen slapen als je erg dronken bent. Leg iemand liever op zijn zij.
+12|999|Ga niet alleen slapen als je heel dronken bent. Leg iemand liever op zijn zij.
 12|999|Geen auto, fiets of scooter meer. Piek: {peak}‰.
-12|999|Je lever heeft {friends} afleveringen Friends nodig. Dat is een heel seizoen.
-12|999|Dit is geen avond meer, dit is een expeditie.
-12|999|Laat het hier bij. Water, eten, bed.
+12|999|Je lever heeft {friends} afleveringen Friends nodig. Dat is bingewerk.
+12|999|Dit is geen avond meer, dit is een heel arc.
+12|999|Water, eten, bed. Geen discussie.
 12|999|Duizelig, verward of braken? Stop met drinken en haal hulp.
-12|999|Twee dagen zonder alcohol is nu een goed plan. Je lichaam zegt dank je.
-12|999|Mensen reageren heel verschillend. Deze som past maar bij één lichaam, en het jouwe is het zeker niet gewend.
-12|999|{n} drankjes in één avond. Zet er morgen een lege agenda tegenover.
-12|999|Water drinken tussendoor had nu nog gekund.
-0|999|Alcohol levert 7 kcal per gram, bijna net zoveel als vet met 9.
-0|999|Een liter pure alcohol weegt 789 gram. Water weegt 1000.
-0|999|Whisky verliest tijdens het rijpen jaarlijks zo’n 2% aan verdamping: het aandeel van de engelen.
-0|999|Echte cognac komt alleen uit de streek Cognac in Frankrijk.
+12|999|Twee dagen zonder alcohol is nu een goed plan. Je lijf zegt dank je.
+12|999|Iedereen reageert anders. Deze som past bij één lichaam, en het jouwe zegt waarschijnlijk: te veel.
+12|999|{n} drankjes in één avond. Je agenda voor morgen: leeg.
+12|999|Neem morgen geen shot als hair of the dog. Dat is een mythe, de kater wordt alleen uitgesteld.
+0|999|Alcohol heeft 7 kcal per gram. Vet 9, suiker 4. Het zit er tussenin.
+0|999|Een liter pure alcohol weegt 789 gram. Water weegt 1000. Sneak attack van de natuurkunde.
+0|999|Whisky verliest tijdens het rijpen jaarlijks zo’n 2% aan verdamping. Dat heet het aandeel van de engelen.
+0|999|Echte cognac komt alleen uit de streek Cognac in Frankrijk. Gecertificeerd drankje.
 0|999|Het woord jenever komt van het Latijnse juniperus: jeneverbes.
-0|999|Van 1920 tot 1933 was alcohol in de VS verboden: de Prohibition.
-0|999|Tequila wordt gemaakt van de blauwe agave.
-0|999|Sake wordt gebrouwen van rijst, niet gedistilleerd. Het lijkt dus meer op bier.
-0|999|Rum komt van suikerriet.
-0|999|Gin smaakt naar jeneverbes. Zonder die bes: geen gin.
-0|999|Met gewone destillatie kom je niet boven 95,6% alcohol.
-0|999|Promille betekent ongeveer gram alcohol per liter bloed. Jouw piek: {peak}.
-0|999|Dutch courage is een Engelse uitdrukking voor moed indrinken, en komt van Nederlandse jenever.
-0|999|Je gemiddelde drankje van {avg}% alcohol is {bier}× een pilsje.`.split("\n").map(l=>{const[a,b,...t]=l.split("|");return{lo:+a,hi:+b,t:t.join("|")}});
+0|999|Van 1920 tot 1933 was alcohol in de VS verboden: de Prohibition. Het speakeasy-tijdperk.
+0|999|Tequila komt van de blauwe agave. Niet van een cactus.
+0|999|Sake is gebrouwen, niet gedistilleerd. Meer bier dan wijn.
+0|999|Rum komt van suikerriet. Zoete basis.
+0|999|Gin smaakt naar jeneverbes. Zonder bes geen gin.
+0|999|Met gewone destillatie kom je niet boven 95,6% alcohol. Daar is natuurkunde.
+0|999|Promille is ongeveer gram alcohol per liter bloed. Jouw piek: {peak}.
+0|999|‘Dutch courage’ wordt vaak toegeschreven aan Engelse soldaten die Nederlandse jenever dronken.
+0|999|Een standaardglas is 10 gram in NL, maar 8 gram in het VK en 14 gram in de VS.
+0|999|Absint was ooit in o.a. Frankrijk en Zwitserland verboden. Dat verbod is al lang weg.
+0|999|Whisky haalt zijn kleur vooral uit het vat waarin hij rijpt.
+0|999|Bubbels in prosecco of champagne laten je de alcohol sneller voelen. Koolzuur versnelt de opname.
+0|999|Je gemiddelde drankje van {avg}% is {bier}× een pilsje.`.split("\n").map(l=>{const[a,b,...t]=l.split("|");return{lo:+a,hi:+b,t:t.join("|")}});
 const tmf=t=>new Date(t).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"});
 const fmt=n=>n<10?nl(n,1):nl(n,0);
 let RV={},fi=0;
 function curve(){
   const k=S.wt*(S.sx==="m"?.68:.55),ds=[...S.drinks].sort((a,b)=>a.t-b.t),t0=ds[0].t;
   const tot=ds.reduce((s,d)=>s+d.m*d.a/100*.789,0),hrs=Math.max(1,tot/k/.15)*1.05,end=t0+hrs*36e5,N=60,pts=[];
-  for(let i=0;i<=N;i++){const t=t0+(end-t0)*i/N;let a=0;ds.forEach(d=>{if(d.t<=t)a+=d.m*d.a/100*.789});pts.push([t,Math.max(0,a/k-.15*(t-t0)/36e5)])}
-  return{pts,t0,end,peak:Math.max(...pts.map(p=>p[1])),ds};
+  for(let i=0;i<=N;i++){const t=t0+(end-t0)*i/N;let a=0;ds.forEach(d=>{if(d.t<=t)a+=d.m*d.a/100*.789});pts.push([t,Math.max(0,a/k-.15*(t-t0)/36e5)*k/.789])}
+  const pkml=Math.max(...pts.map(p=>p[1]));return{pts,t0,end,pkml,peak:pkml*.789/k,ds};
 }
 function chart(c){
-  const W=320,H=150,L=30,R=8,T=10,B=22,ym=Math.max(c.peak,.6)*1.15,X=t=>L+(t-c.t0)/(c.end-c.t0)*(W-L-R),Y=v=>T+(1-v/ym)*(H-T-B);
+  const W=320,H=150,L=38,R=8,T=10,B=22,ym=Math.max(c.pkml,5)*1.15,X=t=>L+(t-c.t0)/(c.end-c.t0)*(W-L-R),Y=v=>T+(1-v/ym)*(H-T-B);
   const line=c.pts.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join("");
   const dots=c.ds.map(d=>`<circle cx="${X(d.t).toFixed(1)}" cy="${H-B}" r="3" style="fill:var(--ac)"/>`).join("");
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Promillage-verloop"><path d="${line}L${X(c.end)} ${Y(0)}L${X(c.t0)} ${Y(0)}Z" style="fill:var(--ac);opacity:.18"/><path d="${line}" style="fill:none;stroke:var(--ac);stroke-width:2.5"/><line x1="${L}" x2="${W-R}" y1="${Y(.5)}" y2="${Y(.5)}" style="stroke:var(--bad);stroke-dasharray:4 4"/><text x="2" y="${Y(.5)+3}">0,5‰</text><text x="2" y="${Y(0)+3}">0</text>${dots}<text x="${L}" y="${H-4}">${tmf(c.t0)}</text><text x="${W-R}" y="${H-4}" text-anchor="end">${tmf(c.end)}</text></svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Alcohol in je lichaam"><path d="${line}L${X(c.end)} ${Y(0)}L${X(c.t0)} ${Y(0)}Z" style="fill:var(--ac);opacity:.18"/><path d="${line}" style="fill:none;stroke:var(--ac);stroke-width:2.5"/><text x="2" y="${Y(c.pkml)+8}">${fmt(c.pkml)} ml</text><text x="2" y="${Y(0)+3}">0</text>${dots}<text x="${L}" y="${H-4}">${tmf(c.t0)}</text><text x="${W-R}" y="${H-4}" text-anchor="end">${tmf(c.end)}</text></svg>`;
 }
 function fact(){
   const gl=RV.gl,pool=FT.filter(f=>gl>=f.lo&&gl<f.hi);
   const f=pool[(fi+Math.floor(RV.ml)+RV.n)%pool.length];
   return f.t.replace(/\{(\w+)\}/g,(m,k)=>RV[k]==null?m:(k==="peak"?nl(RV.peak,2):fmt(RV[k])));
+}
+let SUM="";
+function mkSum(c,gl){
+  const grp={};c.ds.forEach(d=>{const k=d.n+"|"+d.m;(grp[k]=grp[k]||{n:d.n,m:d.m,c:0}).c++});
+  const k=S.wt*(S.sx==="m"?.68:.55),sober=c.t0+RV.g/k/.15*36e5,last=c.ds[c.ds.length-1].t;
+  const date=new Date(c.t0).toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const quip=gl<1?"Lowkey nuchter gebleven. Respect.":gl<3?"Gezellig, geen drama. Prima avond.":gl<6?"Goeie vibes. Morgen wel even water pakken.":gl<10?"Stevige avond. Morgen is een rustdag, no cap.":gl<15?"Legendarisch. Je lever stuurt nu een mailtje.":"Dit was een heel arc. Water, eten, slapen. Nu.";
+  return `🍻 Mijn avond · ${date}\n\nIk heb gedronken:\n${Object.values(grp).map(x=>`• ${x.c}× ${x.n} (${x.m} ml)`).join("\n")}\n\nIn totaal ${RV.n} drankjes: ${fmt(gl)} standaardglazen en ${fmt(RV.ml)} ml pure alcohol.\n\n🕘 Begonnen om ${tmf(c.t0)}\n🕐 Laatste drankje om ${tmf(last)}${last-c.t0>6e4?` (${hm((last-c.t0)/36e5)} later)`:""}\n📈 Piek: ca. ${nl(c.peak,2)}‰\n🌅 ${sober>Date.now()?"Weer nuchter rond "+tmf(sober):"Inmiddels weer nuchter"}\n\n${quip}\n\nGeteld met Drankteller`;
 }
 function recap(){
   const c=curve(),ds=c.ds;let ml=0,tot=0;const by={};
@@ -551,17 +568,18 @@ function recap(){
   const lab=gl<1?"Proefsessie":gl<3?"Gezellig":gl<6?"Goed bezig":gl<10?"Stevige avond":gl<15?"Legendarisch":"Zwaarste categorie";
   const pct=Math.min(100,Math.round(c.peak/2*100)),kc=pct<25?["Laag","var(--ok)"]:pct<55?["Gemiddeld","var(--ac)"]:["Hoog","var(--bad)"];
   const arr=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=arr[0][1];
-  const dag=new Date(c.t0).toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"});
+  const dag=new Date(c.t0).toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"});SUM=mkSum(c,gl);
   $("rc").innerHTML=`<button class="back" data-act="back">← Terug naar de teller</button>
 <h1>Jouw avond</h1><p class="sub">${dag}, ${tmf(c.t0)} tot ${tmf(ds[ds.length-1].t)}</p>
 <div class="card"><div class="big">${fmt(gl)} glazen</div><div style="color:var(--ac);font:700 20px Georgia,serif">${lab}</div>
 <div class="tiles"><div class="tile"><b>${fmt(ml)} ml</b><span>pure alcohol</span></div><div class="tile"><b>${nl(c.peak,2)}‰</b><span>geschatte piek</span></div><div class="tile"><b>${ds.length}</b><span>drankjes</span></div><div class="tile"><b>${fmt(kcal)}</b><span>kcal</span></div><div class="tile"><b>${fmt(tot)} ml</b><span>vloeistof</span></div><div class="tile"><b>${nl(avg,1)}%</b><span>gem. sterkte</span></div></div></div>
-<h2>Wist je dat…</h2><div class="card"><p class="fact" id="ft">${fact()}</p><button data-act="fact" style="width:100%">Nog een weetje</button></div>
-<h2>Je promillage-verloop</h2><div class="card">${chart(c)}<p class="warn">Stippen zijn je drankjes. De rode lijn is 0,5‰, de grens achter het stuur.</p></div>
+<h2>Wist je dat… (no cap)</h2><div class="card"><p class="fact" id="ft">${fact()}</p><button data-act="fact" style="width:100%">Nog een weetje</button></div>
+<h2>Alcohol in je lijf (ml)</h2><div class="card">${chart(c)}<p class="warn">Stippen zijn je drankjes. De lijn toont hoeveel ml pure alcohol er nog in je lichaam zit terwijl je lever hem langzaam afbreekt.</p></div>
 <h2>Wat telde het zwaarst</h2><div class="card">${arr.slice(0,8).map(([n,v])=>`<div class="bar"><span>${esc(n)}</span><i style="width:${Math.max(4,v/mx*55)}%"></i><small>${fmt(v)} ml</small></div>`).join("")}</div>
 <h2>Kater-kans morgen</h2><div class="card"><b style="color:${kc[1]}">${kc[0]}</b><div class="meter"><i style="width:${Math.max(6,pct)}%;background:${kc[1]}"></i></div>
 <ul class="tips"><li>Drink voor het slapen een groot glas water.</li><li>Eet iets stevigs, liefst met zout.</li><li>Zet morgen niets zwaars in je agenda.</li><li>Vanavond nog ${fmt(uur)} uur wachten voor je lever klaar is.</li></ul></div>
-<div class="row" style="margin-top:16px"><button data-act="share" class="pri">Kopieer samenvatting</button></div>`;
+<h2>Jouw samenvatting</h2><div class="card"><pre class="sum">${esc(SUM)}</pre></div>
+<div class="row" style="margin-top:12px"><button data-act="share" class="pri">Kopieer samenvatting</button></div>`;
 }
 $("rcb").onclick=()=>{
   if(!S.drinks.length){$("rcb").textContent="Zet eerst een drankje op de teller";setTimeout(()=>$("rcb").textContent="Bekijk je recap",2200);return}
@@ -570,8 +588,10 @@ $("rcb").onclick=()=>{
 $("rc").onclick=e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.act;
   if(a==="back"){$("rc").classList.add("hide");$("mn").classList.remove("hide");window.scrollTo(0,0)}
   if(a==="fact"){fi++;$("ft").textContent=fact()}
-  if(a==="share"){const t=`Mijn avond: ${fmt(RV.gl)} glazen, ${fmt(RV.ml)} ml pure alcohol, piek ${nl(RV.peak,2)}‰ (${RV.n} drankjes).`;
-    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>b.textContent="Gekopieerd",()=>b.textContent="Kopiëren lukt hier niet")}
+  if(a==="share"){
+    const done=()=>b.textContent="Gekopieerd ✓";
+    const fb=()=>{b.textContent="Kopieer zelf hieronder";let ta=$("rc").querySelector("textarea");if(!ta){ta=document.createElement("textarea");ta.style.cssText="width:100%;height:240px;margin-top:10px";ta.value=SUM;b.parentNode.after(ta)}ta.select()};
+    try{navigator.clipboard.writeText(SUM).then(done,fb)}catch(e){fb()}}
 };
 render();setInterval(render,60000);
 </script>
