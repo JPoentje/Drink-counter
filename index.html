@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<title>Drankteller & Promillage Tracker</title>
+<title>Drank teller</title>
 <meta name="claude:search" content="Nederlandstalige donkere web-app om alcoholconsumptie bij te houden. Zoek een drankje, kies glasgrootte, zie standaardglazen, pure alcohol, geschat promillage en afbraaktijd. Lijkt op een drankteller of alcoholcalculator.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -47,20 +47,20 @@ svg text{fill:var(--mu);font-size:10px}
 </head>
 <body>
 <main id="mn">
-<h1>Drankteller</h1>
-<p class="sub">Hou bij wat je drinkt, dan weet je morgen ook hoe het zat.</p>
+<h1>Drank teller</h1>
+<p class="sub">Houd hier bij hoeveel je hebt gezopen</p>
 
 <div class="card stats" aria-live="polite">
   <div class="stat"><b id="sGl">0</b><span>standaardglazen</span></div>
   <div class="stat"><b id="sMl">0 ml</b><span>pure alcohol</span></div>
   <div class="stat"><b id="sPr">0,00‰</b><span>geschat promillage</span></div>
   <div class="stat"><b id="sTm">–</b><span>weer nuchter over</span></div>
-  <div class="stat wide"><b id="sAt">Nog niks gedronken</b><span>weer nuchter rond</span></div>
+  <div class="stat wide"><b id="sAt">helemaal nuchter</b><span>weer nuchter rond</span></div>
 </div>
 
-<h2>Wat drink je?</h2>
+<h2>Wat zuip je?</h2>
 <div class="card">
-  <input id="q" type="search" placeholder="Typ een drankje, bijv. Brand, mojito, whisky" autocomplete="off" aria-label="Zoek drankje">
+  <input id="q" type="search" placeholder="Typ hier je kaulo drankje" autocomplete="off" aria-label="Zoek drankje">
   <div id="sug" class="sug hide"></div>
   <div id="pick" class="hide">
     <div class="two" style="margin-top:10px">
@@ -70,14 +70,14 @@ svg text{fill:var(--mu);font-size:10px}
     <div class="row" id="gl"></div>
     <label>Hoeveelheid: <b id="mlv"></b> ml</label>
     <input id="ml" type="range" min="10" max="1000" step="5">
-    <div class="row"><button id="add" class="pri">Zet erbij</button></div>
+    <div class="row"><button id="add" class="pri">Voeg toe</button></div>
   </div>
 </div>
 
-<h2>Op de teller</h2>
+<h2>Hoeveel al gedronken?</h2>
 <div class="card"><div id="list"></div>
-  <div class="row"><button id="rcb" class="pri">Bekijk je recap</button></div>
-  <div class="row"><button id="reset" style="color:var(--bad)">Nieuwe avond / Reset</button></div>
+  <div class="row"><button id="rcb" class="pri">Recap (pas op einde)</button></div>
+  <div class="row"><button id="reset" style="color:var(--bad)">Opnieuw beginnen/button></div>
 </div>
 
 <h2>Even over jou</h2>
@@ -85,7 +85,7 @@ svg text{fill:var(--mu);font-size:10px}
   <div><label>Gewicht (kg)</label><input id="wt" type="number" inputmode="numeric" min="30" max="250"></div>
   <div><label>Geslacht</label><select id="sx"><option value="m">Man</option><option value="v">Vrouw</option></select></div>
 </div>
-<p class="warn">Dit is een ruwe schatting en geen blaastest. Eten, medicijnen en hoe je lichaam in elkaar zit maken veel uit. Je gewicht en geslacht gebruiken we alleen voor de som. Rij niet na het drinken: de grens is 0,5‰, en 0,2‰ voor beginners.</p>
+<p class="warn">Jeroen is de beste atter, niemand gaat er bovenop</p>
 </main>
 <main id="rc" class="hide"></main>
 
@@ -409,7 +409,7 @@ $("wt").onchange=()=>{S.wt=Math.min(250,Math.max(30,+$("wt").value||75));save();
 $("sx").onchange=()=>{S.sx=$("sx").value;save();render()};
 $("reset").onclick=()=>{
   if(!S.drinks.length)return;
-  if(!rs){rs=true;$("reset").textContent="Zeker weten? Tik nogmaals om te wissen";setTimeout(()=>{rs=false;$("reset").textContent="Nieuwe avond / Reset"},4000);return}
+  if(!rs){rs=true;$("reset").textContent="You sure bro?";setTimeout(()=>{rs=false;$("reset").textContent="Nieuwe avond / Reset"},4000);return}
   S.drinks=[];save();rs=false;$("reset").textContent="Nieuwe avond / Reset";render();
 };
 $("list").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i;
@@ -557,11 +557,17 @@ function mkSum(c,gl){
   const grp={};c.ds.forEach(d=>{const k=d.n+"|"+d.m;(grp[k]=grp[k]||{n:d.n,m:d.m,c:0}).c++});
   const k=S.wt*(S.sx==="m"?.68:.55),sober=c.t0+RV.g/k/.15*36e5,last=c.ds[c.ds.length-1].t;
   const date=new Date(c.t0).toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-  const quip=gl<1?"Lowkey nuchter gebleven. Respect.":gl<3?"Gezellig, geen drama. Prima avond.":gl<6?"Goeie vibes. Morgen wel even water pakken.":gl<10?"Stevige avond. Morgen is een rustdag, no cap.":gl<15?"Legendarisch. Je lever stuurt nu een mailtje.":"Dit was een heel arc. Water, eten, slapen. Nu.";
+  const quip=gl<1?"Lowkey nuchter gebleven. Respect.":gl<3?"Gezellig, geen drama. Prima avond.":gl<6?"Goeie vibes. Morgen wel even water pakken.":gl<10?"Stevige avond. Morgen is een rustdag, no YUSU.":gl<15?"Legendarisch. Je lever is fucking druk.":"Dit was een hele missie bro. Water, eten, slapen. Nu.";
   return `🍻 Mijn avond · ${date}\n\nIk heb gedronken:\n${Object.values(grp).map(x=>`• ${x.c}× ${x.n} (${x.m} ml)`).join("\n")}\n\nIn totaal ${RV.n} drankjes: ${fmt(gl)} standaardglazen en ${fmt(RV.ml)} ml pure alcohol.\n\n🕘 Begonnen om ${tmf(c.t0)}\n🕐 Laatste drankje om ${tmf(last)}${last-c.t0>6e4?` (${hm((last-c.t0)/36e5)} later)`:""}\n📈 Piek: ca. ${nl(c.peak,2)}‰\n🌅 ${sober>Date.now()?"Weer nuchter rond "+tmf(sober):"Inmiddels weer nuchter"}\n\n${quip}\n\nGeteld met Drankteller`;
-}
 function recap(){
-  const c=curve(),ds=c.ds;let ml=0,tot=0;const by={};
+  const c0=curve(),ds=c0.ds,last=ds[ds.length-1].t,k=S.wt*(S.sx==="m"?.68:.55);
+  const end=Math.max(last,c0.t0+18e5),ts=[];
+  for(let i=0;i<=60;i++)ts.push(c0.t0+(end-c0.t0)*i/60);
+  ds.forEach(d=>{ts.push(d.t);if(d.t>c0.t0)ts.push(d.t-1)});
+  ts.sort((a,b)=>a-b);
+  const pts=ts.map(t=>{let a=0;ds.forEach(d=>{if(d.t<=t)a+=d.m*d.a/100*.789});return[t,Math.max(0,a/k-.15*(t-c0.t0)/36e5)*k/.789]});
+  const pkml=Math.max(...pts.map(p=>p[1])),c={...c0,pts,end,pkml,peak:pkml*.789/k};
+  let ml=0,tot=0;const by={};
   ds.forEach(d=>{const p=d.m*d.a/100;ml+=p;tot+=d.m;by[d.n]=(by[d.n]||0)+p});
   const g=ml*.789,kcal=g*7,gl=g/10,uur=g/(.1*S.wt),avg=tot?ml/tot*100:0;
   RV={ml,g,gl,kcal,tot,n:ds.length,avg,peak:c.peak,uur,wt:S.wt,frik:kcal/250,bit:kcal/55,stroop:kcal/150,euro:g/7.5,lepel:ml/15,theel:ml/5,esp:ml/50,fles:ml/280,run:kcal/10,wandel:kcal/55,friends:uur*60/22,bier:avg/5,pul:tot/500};
@@ -574,7 +580,7 @@ function recap(){
 <div class="card"><div class="big">${fmt(gl)} glazen</div><div style="color:var(--ac);font:700 20px Georgia,serif">${lab}</div>
 <div class="tiles"><div class="tile"><b>${fmt(ml)} ml</b><span>pure alcohol</span></div><div class="tile"><b>${nl(c.peak,2)}‰</b><span>geschatte piek</span></div><div class="tile"><b>${ds.length}</b><span>drankjes</span></div><div class="tile"><b>${fmt(kcal)}</b><span>kcal</span></div><div class="tile"><b>${fmt(tot)} ml</b><span>vloeistof</span></div><div class="tile"><b>${nl(avg,1)}%</b><span>gem. sterkte</span></div></div></div>
 <h2>Wist je dat… (no cap)</h2><div class="card"><p class="fact" id="ft">${fact()}</p><button data-act="fact" style="width:100%">Nog een weetje</button></div>
-<h2>Alcohol in je lijf (ml)</h2><div class="card">${chart(c)}<p class="warn">Stippen zijn je drankjes. De lijn toont hoeveel ml pure alcohol er nog in je lichaam zit terwijl je lever hem langzaam afbreekt.</p></div>
+<h2>Alcohol in je lijf (ml)</h2><div class="card">${chart(c)}<p class="warn">Hoeveel alcohol er in je zit, stippen zijn drankjes</p></div>
 <h2>Wat telde het zwaarst</h2><div class="card">${arr.slice(0,8).map(([n,v])=>`<div class="bar"><span>${esc(n)}</span><i style="width:${Math.max(4,v/mx*55)}%"></i><small>${fmt(v)} ml</small></div>`).join("")}</div>
 <h2>Kater-kans morgen</h2><div class="card"><b style="color:${kc[1]}">${kc[0]}</b><div class="meter"><i style="width:${Math.max(6,pct)}%;background:${kc[1]}"></i></div>
 <ul class="tips"><li>Drink voor het slapen een groot glas water.</li><li>Eet iets stevigs, liefst met zout.</li><li>Zet morgen niets zwaars in je agenda.</li><li>Vanavond nog ${fmt(uur)} uur wachten voor je lever klaar is.</li></ul></div>
