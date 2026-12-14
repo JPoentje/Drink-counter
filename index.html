@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<title>Drankcounter</title>
+<title>Drankteller & Promillage Tracker</title>
 <meta name="claude:search" content="Nederlandstalige donkere web-app om alcoholconsumptie bij te houden. Zoek een drankje, kies glasgrootte, zie standaardglazen, pure alcohol, geschat promillage en afbraaktijd. Lijkt op een drankteller of alcoholcalculator.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -33,12 +33,21 @@ button:active{transform:scale(.97)}
 label{font-size:12px;color:var(--mu);display:block;margin-bottom:4px}
 .warn{font-size:12px;color:var(--mu);margin-top:16px}
 .hide{display:none}
+.back{background:none;color:var(--ac);padding:0;min-height:40px;width:auto}
+.big{font:700 44px/1 Georgia,serif;margin:6px 0 2px}
+.tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:14px 0}
+.tile{border-left:3px solid var(--ac);padding:2px 8px}.tile b{display:block;font:700 20px Georgia,serif}.tile span{font-size:12px;color:var(--mu)}
+.fact{font:italic 19px/1.45 Georgia,serif;margin:0 0 12px}
+.bar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:14px}.bar i{display:block;height:14px;border-radius:3px;background:var(--ac)}.bar span{flex:0 0 38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar small{color:var(--mu)}
+.meter{height:12px;background:var(--card2);border-radius:6px;overflow:hidden;margin:8px 0}.meter i{display:block;height:100%}
+.tips{margin:6px 0 0;padding-left:20px}.tips li{margin:4px 0}
+svg text{fill:var(--mu);font-size:10px}
 </style>
 </head>
 <body>
-<main>
+<main id="mn">
 <h1>Drankteller</h1>
-<p class="sub">Hou bij wat je drinkt voor de fun 🙏🏽</p>
+<p class="sub">Hou bij wat je drinkt, dan weet je morgen ook hoe het zat.</p>
 
 <div class="card stats" aria-live="polite">
   <div class="stat"><b id="sGl">0</b><span>standaardglazen</span></div>
@@ -48,9 +57,9 @@ label{font-size:12px;color:var(--mu);display:block;margin-bottom:4px}
   <div class="stat wide"><b id="sAt">Nog niks gedronken</b><span>weer nuchter rond</span></div>
 </div>
 
-<h2>Wat zuip je?</h2>
+<h2>Wat drink je?</h2>
 <div class="card">
-  <input id="q" type="search" placeholder="Typ hier je kaulo drankje" autocomplete="off" aria-label="Zoek drankje">
+  <input id="q" type="search" placeholder="Typ een drankje, bijv. Brand, mojito, whisky" autocomplete="off" aria-label="Zoek drankje">
   <div id="sug" class="sug hide"></div>
   <div id="pick" class="hide">
     <div class="two" style="margin-top:10px">
@@ -66,6 +75,7 @@ label{font-size:12px;color:var(--mu);display:block;margin-bottom:4px}
 
 <h2>Op de teller</h2>
 <div class="card"><div id="list"></div>
+  <div class="row"><button id="rcb" class="pri">Bekijk je recap</button></div>
   <div class="row"><button id="reset" style="color:var(--bad)">Nieuwe avond / Reset</button></div>
 </div>
 
@@ -74,8 +84,9 @@ label{font-size:12px;color:var(--mu);display:block;margin-bottom:4px}
   <div><label>Gewicht (kg)</label><input id="wt" type="number" inputmode="numeric" min="30" max="250"></div>
   <div><label>Geslacht</label><select id="sx"><option value="m">Man</option><option value="v">Vrouw</option></select></div>
 </div>
-<p class="warn">Jeroen is de beste atter </p>
+<p class="warn">Dit is een ruwe schatting en geen blaastest. Eten, medicijnen en hoe je lichaam in elkaar zit maken veel uit. Je gewicht en geslacht gebruiken we alleen voor de som. Rij niet na het drinken: de grens is 0,5‰, en 0,2‰ voor beginners.</p>
 </main>
+<main id="rc" class="hide"></main>
 
 <script>
 const DB=`Pilsner (Heineken, Grolsch, Amstel)|5|250|Bier
@@ -421,6 +432,147 @@ function render(){
   }
   $("list").innerHTML=S.drinks.length?S.drinks.map((d,i)=>`<div class="item"><div>${esc(d.n)}<small>${d.m} ml · ${nl(d.a)}% · ${new Date(d.t).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"})}</small></div><button class="ic" data-act="dup" data-i="${i}" aria-label="Nog een">+1</button><button class="ic del" data-act="del" data-i="${i}" aria-label="Verwijder"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg></button></div>`).join(""):`<p style="color:var(--mu)">Nog niks op de teller. Wat wordt het?</p>`;
 }
+const FT=`0|2|Je zit op {gl} standaardglas. In Nederland is zo’n glas per definitie 10 gram alcohol.
+0|2|Je lever heeft ongeveer {uur} uur nodig voor {g} gram alcohol. Geen haast.
+0|2|{kcal} kcal: ongeveer {bit} bitterballen. Alleen dan zonder mosterd.
+0|2|Pure alcohol is lichter dan water. Jouw {ml} ml weegt maar {g} gram.
+0|2|Voor {kcal} kcal ben je zo’n {run} minuten aan het hardlopen. Dat valt mee.
+0|2|De Nederlandse richtlijn: liever niets, en anders maximaal 1 glas per dag. Jij zit op {gl}.
+0|2|Al jouw pure alcohol past in {esp} espressokopjes.
+0|2|Je gemiddelde drankje zat op {avg}%, zo’n {bier}× zo sterk als een pilsje.
+0|2|Een glas champagne heeft ruwweg een miljoen belletjes, zeggen onderzoekers.
+0|2|Je alcohol is samen {lepel} eetlepels. Klinkt als weinig, werkt als veel.
+0|2|Bier is minstens 9000 jaar oud: in China vonden ze sporen van gefermenteerde drank van die leeftijd.
+0|2|Het woord alcohol komt van het Arabische al-kuhl, een fijn poeder voor oogmake-up.
+0|2|Je alcohol weegt {euro} euromunten. Je portemonnee is niet lichter, jij wel een beetje.
+0|2|Water tussendoor houdt je morgen een stuk frisser.
+2|4|{gl} glazen is {kcal} kcal, bijna {frik} frikandellen in vloeibare vorm.
+2|4|Je lever draait overuren: ongeveer {uur} uur voor jouw {g} gram.
+2|4|Alcohol laat je sneller plassen dan je drinkt. Water erbij dus.
+2|4|Je pure alcohol is {fles} van de alcohol in een fles wodka van 0,7 liter.
+2|4|Wandelen voor {kcal} kcal kost ongeveer {wandel} km.
+2|4|Je lever heeft ruim {friends} afleveringen Friends nodig om dit af te breken.
+2|4|Wodka van 40% bevriest pas bij ongeveer -27 °C. Daarom ligt hij gewoon in de vriezer.
+2|4|Alcohol kookt bij 78 °C, water pas bij 100. Je glühwein verliest dus stiekem een beetje kracht.
+2|4|Bij een Guinness zakken de belletjes naar beneden, niet naar boven. Check maar.
+2|4|Jenever begon ooit als medicijn met jeneverbes.
+2|4|Jouw pure alcohol is {theel} theelepels. Het voelt altijd meer.
+2|4|Alcohol verdeelt zich door het water in je lichaam. Daarom maakt gewicht zoveel uit.
+2|4|Geschatte piek: {peak}‰. Niet meer achter het stuur.
+2|4|Het eerste glas voelt licht, het vierde pakt je lichaam gewoon bij elkaar op.
+2|4|Nog even: {n} drankjes besteld. Respect voor de planning.
+2|4|Zoveel alcohol is voor een gemiddeld lichaam al gauw {uur} uur wachten voordat je helemaal nuchter bent.
+4|7|{gl} glazen: {kcal} kcal, ofwel {stroop} stroopwafels.
+4|7|Eén glas per uur is ongeveer wat je lever aankan. Jij vroeg om {uur} uur overwerk.
+4|7|Alcohol verstoort je REM-slaap. Je slaapt vannacht, maar rust minder uit.
+4|7|In Nederland geldt 0,5‰ achter het stuur. Vanavond zit je op {peak}‰ geschat.
+4|7|Er zit {ml} ml pure alcohol in je. Dat vult {esp} espressokopjes.
+4|7|Een kater komt deels van uitdroging en deels van afbraakstoffen zoals acetaldehyde.
+4|7|Jij dronk {tot} ml in totaal, maar slechts {ml} ml daarvan is echte alcohol.
+4|7|Koffie maakt je niet nuchterder, alleen wakkerder. De lever bepaalt het tempo.
+4|7|Hardlopen voor {kcal} kcal duurt {run} minuten. Je kunt ook gewoon gaan slapen.
+4|7|Alcohol remt het hormoon dat je water vasthoudt. Dorst, droge mond, nachtelijk toilet: allemaal logisch.
+4|7|Bij {wt} kg lichaamsgewicht en {ml} ml alcohol zit je volgens de som op {peak}‰.
+4|7|Cocktails verstoppen sterkte met suiker. Check altijd het percentage.
+4|7|Een 0.0 is niet overal echt 0: in veel landen mag tot 0,5% nog alcoholvrij heten.
+4|7|Eten voor of tijdens het drinken vertraagt de opname. Morgen weet je of je dat deed.
+4|7|Fietsen na {gl} glazen is slimmer om niet te doen. Je evenwichtsorgaan is het er niet mee eens.
+4|7|Halverwege de avond is er altijd iemand die zegt: nog één. Jij bent al bij {n}.
+7|12|{gl} glazen. {ml} ml pure alcohol: dat is {fles} van een fles wodka.
+7|12|Je lever heeft ongeveer {uur} uur nodig. Dat is een volledige werkdag. Hij verdient vrij.
+7|12|{kcal} kcal: {frik} frikandellen of {bit} bitterballen.
+7|12|De richtlijn is maximaal 1 glas per dag. Jij zat vanavond op {gl} keer zoveel.
+7|12|Op {peak}‰ is je reactietijd merkbaar langer. Je merkt het alleen zelf niet.
+7|12|Je hebt {euro} euromunten aan alcohol in je, qua gewicht. Heb je ze nog allemaal?
+7|12|Simpele vuistregel: drink {gl} glazen water terug, verspreid over morgen.
+7|12|Misselijkheid komt doordat alcohol je maag irriteert. Dat is geen karakterfout.
+7|12|Je dronk {tot} ml, dat zijn {pul} pullen van 500 ml.
+7|12|Je lever breekt alcohol in twee stappen af. Stap één, acetaldehyde, is de gemene.
+7|12|Als je lever vakantie kon boeken, koos hij nu voor drie weken zonder jou.
+7|12|Koud of warm douchen helpt niet. Alleen tijd haalt alcohol uit je bloed.
+7|12|Na {gl} glazen krijgen sommige mensen gaten in hun geheugen. Morgen bel je vrienden voor de details.
+7|12|{n} keer iets besteld. Je bent een volhouder.
+7|12|Een kater duurt vaak tot een dag. Maak morgen je plannen niet te zwaar.
+7|12|Elk extra glas verlengt je nuchter-tijd met ongeveer een uur. Totaal nu: {uur} uur.
+12|999|Dit is serieus veel: {ml} ml pure alcohol. Zorg dat iemand bij je blijft.
+12|999|Bij {gl} glazen is alcoholvergiftiging dichtbij. Wordt iemand niet meer wakker, of gaat hij braken in zijn slaap? Bel direct 112.
+12|999|Je lever werkt ongeveer {uur} uur door. Dat is langer dan een hele nacht.
+12|999|{kcal} kcal gedronken. Je lichaam heeft hier een dikke maaltijd van gemaakt.
+12|999|Dit is {fles} van de alcohol in een hele fles wodka. Het is genoeg.
+12|999|Ga niet alleen slapen als je erg dronken bent. Leg iemand liever op zijn zij.
+12|999|Geen auto, fiets of scooter meer. Piek: {peak}‰.
+12|999|Je lever heeft {friends} afleveringen Friends nodig. Dat is een heel seizoen.
+12|999|Dit is geen avond meer, dit is een expeditie.
+12|999|Laat het hier bij. Water, eten, bed.
+12|999|Duizelig, verward of braken? Stop met drinken en haal hulp.
+12|999|Twee dagen zonder alcohol is nu een goed plan. Je lichaam zegt dank je.
+12|999|Mensen reageren heel verschillend. Deze som past maar bij één lichaam, en het jouwe is het zeker niet gewend.
+12|999|{n} drankjes in één avond. Zet er morgen een lege agenda tegenover.
+12|999|Water drinken tussendoor had nu nog gekund.
+0|999|Alcohol levert 7 kcal per gram, bijna net zoveel als vet met 9.
+0|999|Een liter pure alcohol weegt 789 gram. Water weegt 1000.
+0|999|Whisky verliest tijdens het rijpen jaarlijks zo’n 2% aan verdamping: het aandeel van de engelen.
+0|999|Echte cognac komt alleen uit de streek Cognac in Frankrijk.
+0|999|Het woord jenever komt van het Latijnse juniperus: jeneverbes.
+0|999|Van 1920 tot 1933 was alcohol in de VS verboden: de Prohibition.
+0|999|Tequila wordt gemaakt van de blauwe agave.
+0|999|Sake wordt gebrouwen van rijst, niet gedistilleerd. Het lijkt dus meer op bier.
+0|999|Rum komt van suikerriet.
+0|999|Gin smaakt naar jeneverbes. Zonder die bes: geen gin.
+0|999|Met gewone destillatie kom je niet boven 95,6% alcohol.
+0|999|Promille betekent ongeveer gram alcohol per liter bloed. Jouw piek: {peak}.
+0|999|Dutch courage is een Engelse uitdrukking voor moed indrinken, en komt van Nederlandse jenever.
+0|999|Je gemiddelde drankje van {avg}% alcohol is {bier}× een pilsje.`.split("\n").map(l=>{const[a,b,...t]=l.split("|");return{lo:+a,hi:+b,t:t.join("|")}});
+const tmf=t=>new Date(t).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"});
+const fmt=n=>n<10?nl(n,1):nl(n,0);
+let RV={},fi=0;
+function curve(){
+  const k=S.wt*(S.sx==="m"?.68:.55),ds=[...S.drinks].sort((a,b)=>a.t-b.t),t0=ds[0].t;
+  const tot=ds.reduce((s,d)=>s+d.m*d.a/100*.789,0),hrs=Math.max(1,tot/k/.15)*1.05,end=t0+hrs*36e5,N=60,pts=[];
+  for(let i=0;i<=N;i++){const t=t0+(end-t0)*i/N;let a=0;ds.forEach(d=>{if(d.t<=t)a+=d.m*d.a/100*.789});pts.push([t,Math.max(0,a/k-.15*(t-t0)/36e5)])}
+  return{pts,t0,end,peak:Math.max(...pts.map(p=>p[1])),ds};
+}
+function chart(c){
+  const W=320,H=150,L=30,R=8,T=10,B=22,ym=Math.max(c.peak,.6)*1.15,X=t=>L+(t-c.t0)/(c.end-c.t0)*(W-L-R),Y=v=>T+(1-v/ym)*(H-T-B);
+  const line=c.pts.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join("");
+  const dots=c.ds.map(d=>`<circle cx="${X(d.t).toFixed(1)}" cy="${H-B}" r="3" style="fill:var(--ac)"/>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Promillage-verloop"><path d="${line}L${X(c.end)} ${Y(0)}L${X(c.t0)} ${Y(0)}Z" style="fill:var(--ac);opacity:.18"/><path d="${line}" style="fill:none;stroke:var(--ac);stroke-width:2.5"/><line x1="${L}" x2="${W-R}" y1="${Y(.5)}" y2="${Y(.5)}" style="stroke:var(--bad);stroke-dasharray:4 4"/><text x="2" y="${Y(.5)+3}">0,5‰</text><text x="2" y="${Y(0)+3}">0</text>${dots}<text x="${L}" y="${H-4}">${tmf(c.t0)}</text><text x="${W-R}" y="${H-4}" text-anchor="end">${tmf(c.end)}</text></svg>`;
+}
+function fact(){
+  const gl=RV.gl,pool=FT.filter(f=>gl>=f.lo&&gl<f.hi);
+  const f=pool[(fi+Math.floor(RV.ml)+RV.n)%pool.length];
+  return f.t.replace(/\{(\w+)\}/g,(m,k)=>RV[k]==null?m:(k==="peak"?nl(RV.peak,2):fmt(RV[k])));
+}
+function recap(){
+  const c=curve(),ds=c.ds;let ml=0,tot=0;const by={};
+  ds.forEach(d=>{const p=d.m*d.a/100;ml+=p;tot+=d.m;by[d.n]=(by[d.n]||0)+p});
+  const g=ml*.789,kcal=g*7,gl=g/10,uur=g/(.1*S.wt),avg=tot?ml/tot*100:0;
+  RV={ml,g,gl,kcal,tot,n:ds.length,avg,peak:c.peak,uur,wt:S.wt,frik:kcal/250,bit:kcal/55,stroop:kcal/150,euro:g/7.5,lepel:ml/15,theel:ml/5,esp:ml/50,fles:ml/280,run:kcal/10,wandel:kcal/55,friends:uur*60/22,bier:avg/5,pul:tot/500};
+  const lab=gl<1?"Proefsessie":gl<3?"Gezellig":gl<6?"Goed bezig":gl<10?"Stevige avond":gl<15?"Legendarisch":"Zwaarste categorie";
+  const pct=Math.min(100,Math.round(c.peak/2*100)),kc=pct<25?["Laag","var(--ok)"]:pct<55?["Gemiddeld","var(--ac)"]:["Hoog","var(--bad)"];
+  const arr=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=arr[0][1];
+  const dag=new Date(c.t0).toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"});
+  $("rc").innerHTML=`<button class="back" data-act="back">← Terug naar de teller</button>
+<h1>Jouw avond</h1><p class="sub">${dag}, ${tmf(c.t0)} tot ${tmf(ds[ds.length-1].t)}</p>
+<div class="card"><div class="big">${fmt(gl)} glazen</div><div style="color:var(--ac);font:700 20px Georgia,serif">${lab}</div>
+<div class="tiles"><div class="tile"><b>${fmt(ml)} ml</b><span>pure alcohol</span></div><div class="tile"><b>${nl(c.peak,2)}‰</b><span>geschatte piek</span></div><div class="tile"><b>${ds.length}</b><span>drankjes</span></div><div class="tile"><b>${fmt(kcal)}</b><span>kcal</span></div><div class="tile"><b>${fmt(tot)} ml</b><span>vloeistof</span></div><div class="tile"><b>${nl(avg,1)}%</b><span>gem. sterkte</span></div></div></div>
+<h2>Wist je dat…</h2><div class="card"><p class="fact" id="ft">${fact()}</p><button data-act="fact" style="width:100%">Nog een weetje</button></div>
+<h2>Je promillage-verloop</h2><div class="card">${chart(c)}<p class="warn">Stippen zijn je drankjes. De rode lijn is 0,5‰, de grens achter het stuur.</p></div>
+<h2>Wat telde het zwaarst</h2><div class="card">${arr.slice(0,8).map(([n,v])=>`<div class="bar"><span>${esc(n)}</span><i style="width:${Math.max(4,v/mx*55)}%"></i><small>${fmt(v)} ml</small></div>`).join("")}</div>
+<h2>Kater-kans morgen</h2><div class="card"><b style="color:${kc[1]}">${kc[0]}</b><div class="meter"><i style="width:${Math.max(6,pct)}%;background:${kc[1]}"></i></div>
+<ul class="tips"><li>Drink voor het slapen een groot glas water.</li><li>Eet iets stevigs, liefst met zout.</li><li>Zet morgen niets zwaars in je agenda.</li><li>Vanavond nog ${fmt(uur)} uur wachten voor je lever klaar is.</li></ul></div>
+<div class="row" style="margin-top:16px"><button data-act="share" class="pri">Kopieer samenvatting</button></div>`;
+}
+$("rcb").onclick=()=>{
+  if(!S.drinks.length){$("rcb").textContent="Zet eerst een drankje op de teller";setTimeout(()=>$("rcb").textContent="Bekijk je recap",2200);return}
+  recap();$("mn").classList.add("hide");$("rc").classList.remove("hide");window.scrollTo(0,0);
+};
+$("rc").onclick=e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.act;
+  if(a==="back"){$("rc").classList.add("hide");$("mn").classList.remove("hide");window.scrollTo(0,0)}
+  if(a==="fact"){fi++;$("ft").textContent=fact()}
+  if(a==="share"){const t=`Mijn avond: ${fmt(RV.gl)} glazen, ${fmt(RV.ml)} ml pure alcohol, piek ${nl(RV.peak,2)}‰ (${RV.n} drankjes).`;
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>b.textContent="Gekopieerd",()=>b.textContent="Kopiëren lukt hier niet")}
+};
 render();setInterval(render,60000);
 </script>
 </body>
