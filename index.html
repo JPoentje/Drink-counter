@@ -431,7 +431,7 @@ function render(){
     $("sTm").textContent=bac>0?hm(left):"nu";
     $("sAt").textContent=bac>0?new Date(Date.now()+left*36e5).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"}):"Je zit weer op 0,00‰";
   }
-  $("list").innerHTML=S.drinks.length?S.drinks.map((d,i)=>`<div class="item"><div>${esc(d.n)}<small>${d.m} ml · ${nl(d.a)}% · ${new Date(d.t).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"})}</small></div><button class="ic" data-act="dup" data-i="${i}" aria-label="Nog een">+1</button><button class="ic del" data-act="del" data-i="${i}" aria-label="Verwijder"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg></button></div>`).join(""):`<p style="color:var(--mu)">Nog niks op de teller. Wat wordt het?</p>`;
+  $("list").innerHTML=S.drinks.length?S.drinks.map((d,i)=>`<div class="item"><div>${esc(d.n)}<small>${d.m} ml · ${nl(d.a)}% · ${new Date(d.t).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"})}</small></div><button class="ic" data-act="dup" data-i="${i}" aria-label="Nog een">+1</button><button class="ic del" data-act="del" data-i="${i}" aria-label="Verwijder"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg></button></div>`).join(""):`<p style="color:var(--mu)">Nog niks gedronken. GA DRINKEN</p>`;
 }
 const FT=`0|2|Je zit op {gl} standaardglas. In NL is dat per definitie 10 gram pure alcohol, de officiële maatstaf.
 0|2|Je lever pakt {g} gram alcohol aan en is er zo’n {uur} uur mee bezig. Hij grindt, laat hem met rust.
@@ -588,7 +588,7 @@ function recap(){
 <div class="card"><div class="big">${fmt(gl)} glazen</div><div style="color:var(--ac);font:700 20px Georgia,serif">${lab}</div>
 <div class="tiles"><div class="tile"><b>${fmt(ml)} ml</b><span>pure alcohol</span></div><div class="tile"><b>${nl(c.peak,2)}‰</b><span>geschatte piek</span></div><div class="tile"><b>${ds.length}</b><span>drankjes</span></div><div class="tile"><b>${fmt(kcal)}</b><span>kcal</span></div><div class="tile"><b>${fmt(tot)} ml</b><span>vloeistof</span></div><div class="tile"><b>${nl(avg,1)}%</b><span>gem. sterkte</span></div></div></div>
 <h2>Wist je dat… (no cap)</h2><div class="card"><p class="fact" id="ft">${fact()}</p><button data-act="fact" style="width:100%">Nog een weetje</button></div>
-<h2>Alcohol in je lijf (ml)</h2><div class="card">${chart(c)}<p class="warn">Zo loopt de alcohol in je lijf waarschijnlijk op en weer af: je lichaam neemt het in ongeveer een half uur op en breekt het ondertussen al af. Stippen zijn je drankjes.</p></div>
+<h2>Alcohol in je lijf (ml)</h2><div class="card">${chart(c)}<p class="warn">Dit hoeveel alcohol je in je lichaam hebt over de tijd 😭</p></div>
 <h2>Wat telde het zwaarst</h2><div class="card">${arr.slice(0,8).map(([n,v])=>`<div class="bar"><span>${esc(n)}</span><i style="width:${Math.max(4,v/mx*55)}%"></i><small>${fmt(v)} ml</small></div>`).join("")}</div>
 <h2>Kater-kans morgen</h2><div class="card"><b style="color:${kc[1]}">${kc[0]}</b><div class="meter"><i style="width:${Math.max(6,pct)}%;background:${kc[1]}"></i></div>
 <ul class="tips"><li>Drink voor het slapen een groot glas water.</li><li>Eet iets stevigs, liefst met zout.</li><li>Zet morgen niets zwaars in je agenda.</li><li>Vanavond nog ${fmt(uur)} uur wachten voor je lever klaar is.</li></ul></div>
@@ -596,7 +596,7 @@ function recap(){
 <div class="row" style="margin-top:12px"><button data-act="share" class="pri">Kopieer samenvatting</button></div>`;
 }
 $("rcb").onclick=()=>{
-  if(!S.drinks.length){$("rcb").textContent="Zet eerst een drankje op de teller";setTimeout(()=>$("rcb").textContent="Recap (pas op einde)",2200);return}
+  if(!S.drinks.length){$("rcb").textContent="Drink eerst een drankje bro";setTimeout(()=>$("rcb").textContent="Recap (pas op einde)",2200);return}
   recap();$("mn").classList.add("hide");$("rc").classList.remove("hide");window.scrollTo(0,0);
 };
 $("rc").onclick=e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.act;
