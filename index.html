@@ -41,7 +41,7 @@ label{font-size:12px;color:var(--mu);display:block;margin-bottom:4px}
 .bar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:14px}.bar i{display:block;height:14px;border-radius:3px;background:var(--ac)}.bar span{flex:0 0 38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar small{color:var(--mu)}
 .meter{height:12px;background:var(--card2);border-radius:6px;overflow:hidden;margin:8px 0}.meter i{display:block;height:100%}
 .tips{margin:6px 0 0;padding-left:20px}.tips li{margin:4px 0}
-svg text{fill:var(--mu);font-size:10px}
+svg text{fill:var(--mu);font-size:11px}
 .sum{white-space:pre-wrap;font:15px/1.5 system-ui,sans-serif;margin:0;word-break:break-word}
 </style>
 </head>
@@ -535,17 +535,30 @@ const FT=`0|2|Je zit op {gl} standaardglas. In NL is dat per definitie 10 gram p
 const tmf=t=>new Date(t).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"});
 const fmt=n=>n<10?nl(n,1):nl(n,0);
 let RV={},fi=0;
-function curve(){
-  const k=S.wt*(S.sx==="m"?.68:.55),ds=[...S.drinks].sort((a,b)=>a.t-b.t),t0=ds[0].t;
-  const tot=ds.reduce((s,d)=>s+d.m*d.a/100*.789,0),hrs=Math.max(1,tot/k/.15)*1.05,end=t0+hrs*36e5,N=60,pts=[];
-  for(let i=0;i<=N;i++){const t=t0+(end-t0)*i/N;let a=0;ds.forEach(d=>{if(d.t<=t)a+=d.m*d.a/100*.789});pts.push([t,Math.max(0,a/k-.15*(t-t0)/36e5)*k/.789])}
-  const pkml=Math.max(...pts.map(p=>p[1]));return{pts,t0,end,pkml,peak:pkml*.789/k,ds};
+const KA=3;
+function sim(ds,k){
+  const t0=ds[0].t,last=ds[ds.length-1].t,end=Math.max(last+45*6e4,t0+90*6e4),dt=6e4,e=.15*k/.789*dt/36e5,f=1-Math.exp(-KA*dt/36e5);
+  let st=0,b=0,i=0;const pts=[];
+  for(let t=t0;t<=end;t+=dt){
+    while(i<ds.length&&ds[i].t<=t){st+=ds[i].m*ds[i].a/100;i++}
+    const a=st*f;st-=a;b=Math.max(0,b+a-e);pts.push([t,b]);
+  }
+  return{pts,t0,end,pkml:Math.max(...pts.map(p=>p[1])),ds};
 }
+function peakBac(ds,k){let a=0,pk=0;const t0=ds[0].t;ds.forEach(d=>{a+=d.m*d.a/100*.789;pk=Math.max(pk,Math.max(0,a/k-.15*(d.t-t0)/36e5))});return pk}
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r))),m=r/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p}
 function chart(c){
-  const W=320,H=150,L=38,R=8,T=10,B=22,ym=Math.max(c.pkml,5)*1.15,X=t=>L+(t-c.t0)/(c.end-c.t0)*(W-L-R),Y=v=>T+(1-v/ym)*(H-T-B);
-  const line=c.pts.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join("");
-  const dots=c.ds.map(d=>`<circle cx="${X(d.t).toFixed(1)}" cy="${H-B}" r="3" style="fill:var(--ac)"/>`).join("");
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Alcohol in je lichaam"><path d="${line}L${X(c.end)} ${Y(0)}L${X(c.t0)} ${Y(0)}Z" style="fill:var(--ac);opacity:.18"/><path d="${line}" style="fill:none;stroke:var(--ac);stroke-width:2.5"/><text x="2" y="${Y(c.pkml)+8}">${fmt(c.pkml)} ml</text><text x="2" y="${Y(0)+3}">0</text>${dots}<text x="${L}" y="${H-4}">${tmf(c.t0)}</text><text x="${W-R}" y="${H-4}" text-anchor="end">${tmf(c.end)}</text></svg>`;
+  const W=340,H=230,L=44,R=12,T=18,B=40,pk=Math.max(c.pkml,2),s=niceStep(pk/4),ymax=Math.ceil(pk*1.1/s)*s;
+  const X=t=>L+(t-c.t0)/(c.end-c.t0)*(W-L-R),Y=v=>T+(1-v/ymax)*(H-T-B),lab=v=>Number.isInteger(v)?String(v):nl(v,1);
+  let g="";
+  for(let i=0;i*s<=ymax+1e-9;i++){const v=i*s;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" style="stroke:var(--bd)"/><text x="${L-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${lab(v)}</text>`}
+  const span=c.end-c.t0,iv=[10,15,30,60,120,180,360,720].map(m=>m*6e4).find(v=>span/v<=6)||864e5,off=new Date(c.t0).getTimezoneOffset()*6e4;
+  for(let t=Math.ceil((c.t0-off)/iv)*iv+off;t<=c.end;t+=iv)g+=`<line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${T}" y2="${H-B}" style="stroke:var(--bd)"/><text x="${X(t).toFixed(1)}" y="${H-B+16}" text-anchor="middle">${tmf(t)}</text>`;
+  const st=Math.ceil(c.pts.length/200),P=c.pts.filter((p,i)=>i%st===0||i===c.pts.length-1);
+  const line=P.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join("");
+  const pp=c.pts.reduce((a,b)=>b[1]>a[1]?b:a),px=Math.min(W-R-34,Math.max(L+34,X(pp[0])));
+  const dots=c.ds.map(d=>`<circle cx="${X(d.t).toFixed(1)}" cy="${Y(0).toFixed(1)}" r="4" style="fill:var(--ac);stroke:var(--card);stroke-width:1.5"/>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Alcohol in je lichaam in ml over de tijd">${g}<path d="${line}L${X(c.end).toFixed(1)} ${Y(0).toFixed(1)}L${X(c.t0).toFixed(1)} ${Y(0).toFixed(1)}Z" style="fill:var(--ac);opacity:.2"/><path d="${line}" style="fill:none;stroke:var(--ac);stroke-width:2.5;stroke-linejoin:round"/><line x1="${L}" x2="${W-R}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" style="stroke:var(--mu)"/>${dots}<circle cx="${X(pp[0]).toFixed(1)}" cy="${Y(pp[1]).toFixed(1)}" r="3.5" style="fill:var(--tx)"/><text x="${px.toFixed(1)}" y="${(Y(pp[1])-9).toFixed(1)}" text-anchor="middle" style="fill:var(--tx);font-weight:700">piek ${nl(pp[1],1)} ml</text><text x="2" y="10">ml in je lijf</text><text x="${((L+W-R)/2).toFixed(1)}" y="${H-4}" text-anchor="middle">tijd</text></svg>`;
 }
 function fact(){
   const gl=RV.gl,pool=FT.filter(f=>gl>=f.lo&&gl<f.hi);
@@ -561,13 +574,7 @@ function mkSum(c,gl){
   return `🍻 Mijn avond · ${date}\n\nIk heb gedronken:\n${Object.values(grp).map(x=>`• ${x.c}× ${x.n} (${x.m} ml)`).join("\n")}\n\nIn totaal ${RV.n} drankjes: ${fmt(gl)} standaardglazen en ${fmt(RV.ml)} ml pure alcohol.\n\n🕘 Begonnen om ${tmf(c.t0)}\n🕐 Laatste drankje om ${tmf(last)}${last-c.t0>6e4?` (${hm((last-c.t0)/36e5)} later)`:""}\n📈 Piek: ca. ${nl(c.peak,2)}‰\n🌅 ${sober>Date.now()?"Weer nuchter rond "+tmf(sober):"Inmiddels weer nuchter"}\n\n${quip}\n\nGeteld met Drankteller`;
 }
 function recap(){
-  const c0=curve(),ds=c0.ds,last=ds[ds.length-1].t,k=S.wt*(S.sx==="m"?.68:.55);
-  const end=Math.max(last,c0.t0+18e5),ts=[];
-  for(let i=0;i<=60;i++)ts.push(c0.t0+(end-c0.t0)*i/60);
-  ds.forEach(d=>{ts.push(d.t);if(d.t>c0.t0)ts.push(d.t-1)});
-  ts.sort((a,b)=>a-b);
-  const pts=ts.map(t=>{let a=0;ds.forEach(d=>{if(d.t<=t)a+=d.m*d.a/100*.789});return[t,Math.max(0,a/k-.15*(t-c0.t0)/36e5)*k/.789]});
-  const pkml=Math.max(...pts.map(p=>p[1])),c={...c0,pts,end,pkml,peak:pkml*.789/k};
+  const ds=[...S.drinks].sort((a,b)=>a.t-b.t),k=S.wt*(S.sx==="m"?.68:.55),c=sim(ds,k);c.peak=peakBac(ds,k);
   let ml=0,tot=0;const by={};
   ds.forEach(d=>{const p=d.m*d.a/100;ml+=p;tot+=d.m;by[d.n]=(by[d.n]||0)+p});
   const g=ml*.789,kcal=g*7,gl=g/10,uur=g/(.1*S.wt),avg=tot?ml/tot*100:0;
@@ -581,7 +588,7 @@ function recap(){
 <div class="card"><div class="big">${fmt(gl)} glazen</div><div style="color:var(--ac);font:700 20px Georgia,serif">${lab}</div>
 <div class="tiles"><div class="tile"><b>${fmt(ml)} ml</b><span>pure alcohol</span></div><div class="tile"><b>${nl(c.peak,2)}‰</b><span>geschatte piek</span></div><div class="tile"><b>${ds.length}</b><span>drankjes</span></div><div class="tile"><b>${fmt(kcal)}</b><span>kcal</span></div><div class="tile"><b>${fmt(tot)} ml</b><span>vloeistof</span></div><div class="tile"><b>${nl(avg,1)}%</b><span>gem. sterkte</span></div></div></div>
 <h2>Wist je dat… (no cap)</h2><div class="card"><p class="fact" id="ft">${fact()}</p><button data-act="fact" style="width:100%">Nog een weetje</button></div>
-<h2>Alcohol in je lijf (ml)</h2><div class="card">${chart(c)}<p class="warn">Hoeveel alcohol er in je zit, stippen zijn drankjes</p></div>
+<h2>Alcohol in je lijf (ml)</h2><div class="card">${chart(c)}<p class="warn">Zo loopt de alcohol in je lijf waarschijnlijk op en weer af: je lichaam neemt het in ongeveer een half uur op en breekt het ondertussen al af. Stippen zijn je drankjes.</p></div>
 <h2>Wat telde het zwaarst</h2><div class="card">${arr.slice(0,8).map(([n,v])=>`<div class="bar"><span>${esc(n)}</span><i style="width:${Math.max(4,v/mx*55)}%"></i><small>${fmt(v)} ml</small></div>`).join("")}</div>
 <h2>Kater-kans morgen</h2><div class="card"><b style="color:${kc[1]}">${kc[0]}</b><div class="meter"><i style="width:${Math.max(6,pct)}%;background:${kc[1]}"></i></div>
 <ul class="tips"><li>Drink voor het slapen een groot glas water.</li><li>Eet iets stevigs, liefst met zout.</li><li>Zet morgen niets zwaars in je agenda.</li><li>Vanavond nog ${fmt(uur)} uur wachten voor je lever klaar is.</li></ul></div>
