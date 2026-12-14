@@ -80,7 +80,7 @@ svg text{fill:var(--mu);font-size:11px}
   <div class="row"><button id="reset" style="color:var(--bad)">Opnieuw beginnen</button></div>
 </div>
 
-<h2>Even over jou</h2>
+<h2>Persoonlijke info</h2>
 <div class="card two">
   <div><label>Gewicht (kg)</label><input id="wt" type="number" inputmode="numeric" min="30" max="250"></div>
   <div><label>Geslacht</label><select id="sx"><option value="m">Man</option><option value="v">Vrouw</option></select></div>
@@ -571,7 +571,7 @@ function mkSum(c,gl){
   const k=S.wt*(S.sx==="m"?.68:.55),sober=c.t0+RV.g/k/.15*36e5,last=c.ds[c.ds.length-1].t;
   const date=new Date(c.t0).toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   const quip=gl<1?"Lowkey nuchter gebleven. Respect.":gl<3?"Gezellig, geen drama. Prima avond.":gl<6?"Goeie vibes. Morgen wel even water pakken.":gl<10?"Stevige avond. Morgen is een rustdag, no YUSU.":gl<15?"Legendarisch. Je lever is fucking druk.":"Dit was een hele missie bro. Water, eten, slapen. Nu.";
-  return `🍻 Mijn avond · ${date}\n\nIk heb gedronken:\n${Object.values(grp).map(x=>`• ${x.c}× ${x.n} (${x.m} ml)`).join("\n")}\n\nIn totaal ${RV.n} drankjes: ${fmt(gl)} standaardglazen en ${fmt(RV.ml)} ml pure alcohol.\n\n🕘 Begonnen om ${tmf(c.t0)}\n🕐 Laatste drankje om ${tmf(last)}${last-c.t0>6e4?` (${hm((last-c.t0)/36e5)} later)`:""}\n📈 Piek: ca. ${nl(c.peak,2)}‰\n🌅 ${sober>Date.now()?"Weer nuchter rond "+tmf(sober):"Inmiddels weer nuchter"}\n\n${quip}\n\nGeteld met Drankteller`;
+  return `🍻 Mijn avond · ${date}\n\nIk heb gedronken:\n${Object.values(grp).map(x=>`• ${x.c}× ${x.n} (${x.m} ml)`).join("\n")}\n\nIn totaal ${RV.n} drankjes: ${fmt(gl)} standaardglazen en ${fmt(RV.ml)} ml pure alcohol.\n\n🕘 Begonnen om ${tmf(c.t0)}\n🕐 Laatste drankje om ${tmf(last)}${last-c.t0>6e4?` (${hm((last-c.t0)/36e5)} later)`:""}\n📈 Piek: ca. ${nl(c.peak,2)}‰\n🌅 ${sober>Date.now()?"Weer nuchter rond "+tmf(sober):"Inmiddels weer nuchter"}\n\n${quip}\n\nGeteld met drank teller`;
 }
 function recap(){
   const ds=[...S.drinks].sort((a,b)=>a.t-b.t),k=S.wt*(S.sx==="m"?.68:.55),c=sim(ds,k);c.peak=peakBac(ds,k);
@@ -589,9 +589,9 @@ function recap(){
 <div class="tiles"><div class="tile"><b>${fmt(ml)} ml</b><span>pure alcohol</span></div><div class="tile"><b>${nl(c.peak,2)}‰</b><span>geschatte piek</span></div><div class="tile"><b>${ds.length}</b><span>drankjes</span></div><div class="tile"><b>${fmt(kcal)}</b><span>kcal</span></div><div class="tile"><b>${fmt(tot)} ml</b><span>vloeistof</span></div><div class="tile"><b>${nl(avg,1)}%</b><span>gem. sterkte</span></div></div></div>
 <h2>Wist je dat… (no cap)</h2><div class="card"><p class="fact" id="ft">${fact()}</p><button data-act="fact" style="width:100%">Nog een weetje</button></div>
 <h2>Alcohol in je lijf (ml)</h2><div class="card">${chart(c)}<p class="warn">Dit hoeveel alcohol je in je lichaam hebt over de tijd 😭</p></div>
-<h2>Wat telde het zwaarst</h2><div class="card">${arr.slice(0,8).map(([n,v])=>`<div class="bar"><span>${esc(n)}</span><i style="width:${Math.max(4,v/mx*55)}%"></i><small>${fmt(v)} ml</small></div>`).join("")}</div>
-<h2>Kater-kans morgen</h2><div class="card"><b style="color:${kc[1]}">${kc[0]}</b><div class="meter"><i style="width:${Math.max(6,pct)}%;background:${kc[1]}"></i></div>
-<ul class="tips"><li>Drink voor het slapen een groot glas water.</li><li>Eet iets stevigs, liefst met zout.</li><li>Zet morgen niets zwaars in je agenda.</li><li>Vanavond nog ${fmt(uur)} uur wachten voor je lever klaar is.</li></ul></div>
+<h2>Wat heb je het zwaarst gezopen</h2><div class="card">${arr.slice(0,8).map(([n,v])=>`<div class="bar"><span>${esc(n)}</span><i style="width:${Math.max(4,v/mx*55)}%"></i><small>${fmt(v)} ml</small></div>`).join("")}</div>
+<h2>Kater kans morgen</h2><div class="card"><b style="color:${kc[1]}">${kc[0]}</b><div class="meter"><i style="width:${Math.max(6,pct)}%;background:${kc[1]}"></i></div>
+<ul class="tips"><li>Drink voor het slapen een groot glas water.</li><li>Eet nog wat stevigs, liefst met zout.</li><li>Zet morgen NIKS in je agenda.</li><li>Je moet nog ${fmt(uur)} uur wachten voor je lever klaar is.😭</li></ul></div>
 <h2>Jouw samenvatting</h2><div class="card"><pre class="sum">${esc(SUM)}</pre></div>
 <div class="row" style="margin-top:12px"><button data-act="share" class="pri">Kopieer samenvatting</button></div>`;
 }
